@@ -2,60 +2,68 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <!-- 화면 폭을 기기 폭에 맞추고, 확대/축소로 레이아웃이 깨지지 않게 함 -->
+  <!-- 화면 폭을 기기 폭에 맞춤 -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- 아이폰에서 "홈 화면에 추가"했을 때 주소창 없이 앱처럼 열리게 함 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="실천">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>실천</title>
 
   <style>
     /* ===== 1. 기본 색과 글꼴 ===== */
     :root {
-      --bg: #f5f5f7;
-      --card: #ffffff;
-      --text: #1d1d1f;
-      --sub: #86868b;
-      --accent: #5b6cff;
-      --done: #c7c7cc;
-      --danger: #ff3b30;
+      --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --sub: #86868b;
+      --accent: #2f6fde; --done: #b0b0b5; --danger: #ff3b30; --miss: #e8890c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      /* 아이폰 노치·홈 바 영역을 피해서 그리기 */
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg); color: var(--text);
       padding: env(safe-area-inset-top) 16px calc(80px + env(safe-area-inset-bottom));
+      max-width: 640px; margin: 0 auto;
     }
-    h1 { font-size: 28px; margin: 16px 0 4px; }
-    .sub { color: var(--sub); font-size: 14px; }
+    h1 { font-size: 26px; margin: 16px 0 4px; }
+    .sub { color: var(--sub); font-size: 13px; }
 
     /* ===== 2. 카드, 입력칸, 버튼 ===== */
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin: 12px 0; }
     .row { display: flex; gap: 8px; align-items: center; }
-    input[type="text"], input[type="date"] {
-      flex: 1; font-size: 16px; padding: 10px; border: 1px solid #ddd; border-radius: 10px; min-width: 0;
+    input, select, textarea {
+      font-size: 16px; padding: 9px; border: 1px solid #ddd; border-radius: 10px;
+      min-width: 0; font-family: inherit; background: white;
     }
+    input[type="text"], textarea { flex: 1; width: 100%; }
+    label.field { display: block; font-size: 13px; color: var(--sub); margin: 8px 0 4px; }
     button {
-      font-size: 16px; border: none; border-radius: 10px; padding: 10px 14px;
-      background: var(--accent); color: white;
+      font-size: 15px; border: none; border-radius: 10px; padding: 9px 14px;
+      background: var(--accent); color: white; font-family: inherit;
     }
     button.ghost { background: transparent; color: var(--accent); padding: 6px 10px; }
+    button.small { font-size: 13px; padding: 5px 9px; background: #eef2fb; color: var(--accent); }
+    button.danger { background: none; color: var(--danger); }
 
-    /* ===== 3. 할 일 목록 ===== */
-    ul { list-style: none; padding: 0; margin: 0; }
-    li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
-    li:last-child { border-bottom: none; }
-    li .title { flex: 1; }
-    li.done .title { color: var(--done); text-decoration: line-through; }
-    li .tag { font-size: 12px; color: var(--accent); }
-    .check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--accent); flex-shrink: 0; }
-    li.done .check { background: var(--accent); }
-    .del { color: var(--danger); background: none; padding: 4px 8px; }
+    /* ===== 3. 할 일 하나 ===== */
+    .item { padding: 12px 0; border-bottom: 1px solid #eee; }
+    .item:last-child { border-bottom: none; }
+    .item .top { display: flex; gap: 10px; align-items: flex-start; }
+    .box {                       /* 사진 속 네모 체크박스 */
+      width: 22px; height: 22px; border: 2px solid #888; border-radius: 4px;
+      flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 15px; font-weight: bold;
+    }
+    .item.done .box { background: var(--accent); border-color: var(--accent); }
+    .time { color: var(--accent); font-size: 14px; font-weight: 600; min-width: 44px; margin-top: 2px; }
+    .body { flex: 1; }
+    .title { font-size: 16px; }
+    .item.done .title, .item.done .range { color: var(--done); text-decoration: line-through; }
+    .range { font-size: 13px; color: #555; margin-top: 3px; }
+    .tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
+    .comment { font-size: 13px; color: var(--miss); margin-top: 4px; white-space: pre-wrap; }
+    .item.done .comment { color: var(--sub); }
+    .actions { margin-top: 6px; display: flex; gap: 6px; }
+    .editor { margin-top: 8px; }
 
     /* ===== 4. 진행률 막대 ===== */
     .bar { height: 8px; background: #e5e5ea; border-radius: 4px; overflow: hidden; margin-top: 8px; }
@@ -64,12 +72,13 @@
     /* ===== 5. 아래쪽 탭 ===== */
     nav {
       position: fixed; left: 0; right: 0; bottom: 0; display: flex;
-      background: rgba(255,255,255,0.95); border-top: 1px solid #ddd;
+      background: rgba(255,255,255,0.96); border-top: 1px solid #ddd;
       padding-bottom: env(safe-area-inset-bottom);
     }
     nav button { flex: 1; background: none; color: var(--sub); border-radius: 0; padding: 14px; }
     nav button.active { color: var(--accent); font-weight: 600; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+    .timepick { display: flex; gap: 4px; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -86,25 +95,37 @@
     </div>
     <div class="bar"><div id="dayBar" style="width:0%"></div></div>
 
+    <!-- 할 일 추가: 시간은 필수, 공부면 범위도 필수 -->
     <div class="card">
-      <form class="row" onsubmit="addTodo(event)">
-        <input type="text" id="todoInput" placeholder="할 일 추가">
-        <button>추가</button>
+      <form onsubmit="addTodo(event)">
+        <div class="row">
+          <span class="timepick" id="todoTime"></span>
+          <input type="text" id="todoTitle" placeholder="할 일 (예: 토익 단어)" required>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="checkbox" id="todoStudy" onchange="toggleRange('todo')"> 공부</label>
+        </div>
+        <div id="todoRangeBox" class="hidden">
+          <label class="field">어디까지 할지 (필수)</label>
+          <input type="text" id="todoMin" placeholder="최소 (예: day 6, 7)">
+          <input type="text" id="todoMax" placeholder="가능하면 (예: day 8까지)" style="margin-top:6px">
+        </div>
+        <button style="width:100%; margin-top:10px">추가</button>
       </form>
     </div>
-    <div class="card"><ul id="todoList"></ul></div>
+    <div class="card"><div id="todoList"></div></div>
   </section>
 
   <!-- ===================== 계획 탭 ===================== -->
   <section id="planTab" class="hidden">
     <h1>기간 계획</h1>
-    <div class="sub">시작일~종료일이 있는 공부 계획</div>
+    <div class="sub">시작일~종료일이 있는 공부 계획. 세부 할 일은 그날의 오늘 탭에도 보여요.</div>
 
     <div class="card">
       <form onsubmit="addPlan(event)">
-        <input type="text" id="planName" placeholder="계획 이름 (예: 모의 오픽 준비)" style="width:100%">
+        <input type="text" id="planName" placeholder="계획 이름 (예: 모의 오픽 준비)" required>
         <div class="row" style="margin-top:8px">
-          <input type="date" id="planStart"> ~ <input type="date" id="planEnd">
+          <input type="date" id="planStart" required style="flex:1"> ~ <input type="date" id="planEnd" required style="flex:1">
         </div>
         <button style="width:100%; margin-top:8px">계획 만들기</button>
       </form>
@@ -119,72 +140,145 @@
 
 <script>
 /* =========================================================
-   데이터 구조
-   - todos: 하루 할 일 [{ id, title, date: "2026-12-20", done, planId? }]
-     planId가 있으면 그 계획에 속한 할 일
-   - plans: 기간 계획 [{ id, name, start, end }]
-   전부 브라우저의 localStorage에 저장 → 앱을 꺼도 남아 있음
+   데이터 구조 (localStorage에 저장 → 앱을 꺼도 남아 있음)
+   todos: [{
+     id, date: "2026-12-20", time: "14:00", title,
+     study: true/false,          // 공부 계획인지
+     min: "day 6, 7",            // 공부일 때: 최소 목표
+     max: "day 8까지",           // 공부일 때: 가능하면 (선택)
+     done: true/false,
+     comment: "왜 못 했는지 / 메모",
+     planId                      // 기간 계획에 속하면 그 계획 id
+   }]
+   plans: [{ id, name, start, end }]
    ========================================================= */
 let todos = JSON.parse(localStorage.getItem('todos') || '[]');
 let plans = JSON.parse(localStorage.getItem('plans') || '[]');
 let currentDate = toKey(new Date());   // 오늘 탭에서 보고 있는 날짜
+let openEditor = null;                 // 코멘트 입력칸이 열린 할 일 id
 
 function save() {
   localStorage.setItem('todos', JSON.stringify(todos));
   localStorage.setItem('plans', JSON.stringify(plans));
 }
 
-// Date 객체 → "2026-12-20" 같은 문자열 (현지 시간 기준)
+// Date → "2026-12-20" (현지 시간 기준)
 function toKey(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function el(tag, cls, text) {           // 태그 만들기 도우미
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;   // textContent라서 입력값이 HTML로 해석되지 않음
+  return e;
+}
+// 시간순 정렬 (날짜 → 시간)
+function byTime(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); }
+
+// "공부" 체크하면 범위 입력칸 보이기
+function toggleRange(prefix) {
+  const on = document.getElementById(prefix + 'Study').checked;
+  document.getElementById(prefix + 'RangeBox').classList.toggle('hidden', !on);
+  document.getElementById(prefix + 'Min').required = on;
 }
 
-function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+/* ============ 5분 단위 시간 선택 ============
+   <input type="time">은 아이폰에서 1분 단위라서,
+   "시"와 "분(00, 05, ... 55)" 두 개의 선택 상자로 직접 만듦 */
+function fillTimePicker(span) {
+  const hour = el('select'); const min = el('select');
+  for (let h = 0; h < 24; h++) hour.append(new Option(String(h).padStart(2, '0') + '시', String(h).padStart(2, '0')));
+  for (let m = 0; m < 60; m += 5) min.append(new Option(String(m).padStart(2, '0') + '분', String(m).padStart(2, '0')));
+  hour.value = String(new Date().getHours()).padStart(2, '0');   // 기본값: 지금 시각
+  span.innerHTML = '';
+  span.append(hour, min);
+}
+function readTime(span) {
+  const [h, m] = span.querySelectorAll('select');
+  return `${h.value}:${m.value}`;
+}
 
-// 할 일 하나를 <li>로 그리는 함수 (오늘 탭, 계획 탭에서 같이 사용)
-function todoItem(t, showPlanTag) {
-  const li = document.createElement('li');
-  if (t.done) li.classList.add('done');
+/* ============ 할 일 하나 그리기 (오늘 탭, 계획 탭 공용) ============ */
+function todoItem(t, opts = {}) {
+  const wrap = el('div', 'item' + (t.done ? ' done' : ''));
+  const top = el('div', 'top');
 
-  const check = document.createElement('div');
-  check.className = 'check';
-  check.onclick = () => { t.done = !t.done; save(); render(); };
+  // 체크박스: 누르면 완료 토글
+  const box = el('div', 'box', t.done ? '✓' : '');
+  box.onclick = () => { t.done = !t.done; save(); render(); };
 
-  const title = document.createElement('span');
-  title.className = 'title';
-  title.textContent = t.title;
+  const time = el('div', 'time', opts.showDate ? `${Number(t.date.slice(5, 7))}/${Number(t.date.slice(8))} ${t.time}` : t.time);
+  if (opts.showDate) time.style.minWidth = '84px';
 
-  li.append(check, title);
-
-  if (showPlanTag && t.planId) {
+  const body = el('div', 'body');
+  const title = el('div', 'title', t.title);
+  if (t.study) title.append(el('span', 'tag', '공부'));
+  if (opts.showPlan && t.planId) {
     const plan = plans.find(p => p.id === t.planId);
-    if (plan) {
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = plan.name;
-      li.append(tag);
-    }
+    if (plan) title.append(el('span', 'tag', plan.name));
+  }
+  body.append(title);
+
+  if (t.study) {
+    body.append(el('div', 'range', `최소: ${t.min}` + (t.max ? `  ·  가능하면: ${t.max}` : '')));
   }
 
-  const del = document.createElement('button');
-  del.className = 'del';
-  del.textContent = '삭제';
-  del.onclick = () => { todos = todos.filter(x => x.id !== t.id); save(); render(); };
-  li.append(del);
-  return li;
+  // 지난 날짜인데 안 했고 코멘트도 없으면 이유 적으라고 알려주기
+  const isPast = t.date < toKey(new Date());
+  if (t.comment) body.append(el('div', 'comment', '💬 ' + t.comment));
+  else if (isPast && !t.done) body.append(el('div', 'comment', '⚠ 못 한 이유를 적어 주세요'));
+
+  // 버튼들: 코멘트, 삭제
+  const actions = el('div', 'actions');
+  const cBtn = el('button', 'small', t.comment ? '코멘트 수정' : (t.done ? '메모' : '못 한 이유'));
+  cBtn.onclick = () => { openEditor = openEditor === t.id ? null : t.id; render(); };
+  const dBtn = el('button', 'small danger', '삭제');
+  dBtn.onclick = () => {
+    if (!confirm('삭제할까요?')) return;
+    todos = todos.filter(x => x.id !== t.id); save(); render();
+  };
+  actions.append(cBtn, dBtn);
+  body.append(actions);
+
+  // 코멘트 입력칸 (버튼 누르면 열림)
+  if (openEditor === t.id) {
+    const editor = el('div', 'editor');
+    const ta = el('textarea');
+    ta.rows = 2;
+    ta.placeholder = t.done ? '메모' : '왜 못 했는지 적어 보세요';
+    ta.value = t.comment || '';
+    const sBtn = el('button', '', '저장');
+    sBtn.style.marginTop = '6px';
+    sBtn.onclick = () => { t.comment = ta.value.trim(); openEditor = null; save(); render(); };
+    editor.append(ta, sBtn);
+    body.append(editor);
+    setTimeout(() => ta.focus(), 0);
+  }
+
+  top.append(box, time, body);
+  wrap.append(top);
+  return wrap;
 }
 
 /* ================= 오늘 탭 ================= */
 function addTodo(e) {
-  e.preventDefault();                       // 폼 제출 시 페이지 새로고침 막기
-  const input = document.getElementById('todoInput');
-  const title = input.value.trim();
-  if (!title) return;
-  todos.push({ id: newId(), title, date: currentDate, done: false });
-  input.value = '';
+  e.preventDefault();                       // 폼 제출 시 새로고침 막기
+  const study = document.getElementById('todoStudy').checked;
+  todos.push({
+    id: newId(),
+    date: currentDate,
+    time: readTime(document.getElementById('todoTime')),
+    title: document.getElementById('todoTitle').value.trim(),
+    study,
+    min: study ? document.getElementById('todoMin').value.trim() : '',
+    max: study ? document.getElementById('todoMax').value.trim() : '',
+    done: false,
+    comment: ''
+  });
+  e.target.reset();
+  toggleRange('todo');
+  fillTimePicker(document.getElementById('todoTime'));
   save();
   render();
 }
@@ -196,22 +290,19 @@ function moveDay(diff) {
 }
 
 function renderToday() {
-  const list = todos.filter(t => t.date === currentDate);
+  const list = todos.filter(t => t.date === currentDate).sort(byTime);
   const doneCount = list.filter(t => t.done).length;
+  const [, m, d] = currentDate.split('-').map(Number);
+  const week = '일월화수목금토'[new Date(currentDate + 'T00:00').getDay()];
 
-  const today = toKey(new Date());
-  const [, m, d] = currentDate.split('-');
-  document.getElementById('dayTitle').textContent =
-    currentDate === today ? '오늘' : `${Number(m)}월 ${Number(d)}일`;
-  document.getElementById('daySummary').textContent =
-    `${Number(m)}월 ${Number(d)}일 · ${doneCount}/${list.length} 완료`;
-  document.getElementById('dayBar').style.width =
-    list.length ? (doneCount / list.length * 100) + '%' : '0%';
+  document.getElementById('dayTitle').textContent = currentDate === toKey(new Date()) ? '오늘' : `${m}월 ${d}일`;
+  document.getElementById('daySummary').textContent = `${m}월 ${d}일 (${week}) · ${doneCount}/${list.length} 완료`;
+  document.getElementById('dayBar').style.width = list.length ? (doneCount / list.length * 100) + '%' : '0%';
 
-  const ul = document.getElementById('todoList');
-  ul.innerHTML = '';
-  if (list.length === 0) ul.innerHTML = '<li class="sub">아직 할 일이 없어요</li>';
-  list.forEach(t => ul.append(todoItem(t, true)));
+  const box = document.getElementById('todoList');
+  box.innerHTML = '';
+  if (list.length === 0) box.append(el('div', 'sub', '아직 할 일이 없어요'));
+  list.forEach(t => box.append(todoItem(t, { showPlan: true })));
 }
 
 /* ================= 계획 탭 ================= */
@@ -220,7 +311,6 @@ function addPlan(e) {
   const name = document.getElementById('planName').value.trim();
   const start = document.getElementById('planStart').value;
   const end = document.getElementById('planEnd').value;
-  if (!name || !start || !end) return alert('이름과 날짜를 모두 입력해 주세요');
   if (start > end) return alert('종료일이 시작일보다 빨라요');
   plans.push({ id: newId(), name, start, end });
   e.target.reset();
@@ -237,57 +327,110 @@ function deletePlan(id) {
 }
 
 function renderPlans() {
-  const box = document.getElementById('planList');
-  box.innerHTML = '';
+  const wrap = document.getElementById('planList');
+  wrap.innerHTML = '';
+  if (plans.length === 0) wrap.append(el('div', 'card sub', '아직 계획이 없어요'));
 
   plans.forEach(plan => {
-    const items = todos.filter(t => t.planId === plan.id);
+    const items = todos.filter(t => t.planId === plan.id).sort(byTime);
     const doneCount = items.filter(t => t.done).length;
     const percent = items.length ? Math.round(doneCount / items.length * 100) : 0;
 
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="row" style="justify-content:space-between">
-        <strong></strong>
-        <button class="del">삭제</button>
-      </div>
-      <div class="sub">${plan.start} ~ ${plan.end} · ${doneCount}/${items.length} (${percent}%)</div>
-      <div class="bar"><div style="width:${percent}%"></div></div>
-      <form class="row" style="margin-top:10px">
-        <input type="date" value="${plan.start}" min="${plan.start}" max="${plan.end}" style="flex:0 0 140px">
-        <input type="text" placeholder="세부 할 일">
-        <button>추가</button>
-      </form>
-      <ul></ul>`;
-    card.querySelector('strong').textContent = plan.name;   // 이름은 textContent로 넣어 안전하게
-    card.querySelector('.del').onclick = () => deletePlan(plan.id);
+    const card = el('div', 'card');
+    const head = el('div', 'row');
+    head.style.justifyContent = 'space-between';
+    const del = el('button', 'small danger', '계획 삭제');
+    del.onclick = () => deletePlan(plan.id);
+    head.append(el('strong', '', plan.name), del);
+    card.append(head, el('div', 'sub', `${plan.start} ~ ${plan.end} · ${doneCount}/${items.length} 완료 (${percent}%)`));
+    const bar = el('div', 'bar'); const fill = el('div'); fill.style.width = percent + '%'; bar.append(fill);
+    card.append(bar);
 
-    // 세부 할 일 추가: 날짜를 골라서 넣으면 그날의 "오늘" 탭에도 보임
-    const form = card.querySelector('form');
+    // 세부 공부 할 일 추가: 날짜·시간·범위 모두 필수
+    const form = el('form');
+    form.style.marginTop = '12px';
+    form.innerHTML = `
+      <div class="row">
+        <input type="date" name="date" required min="${plan.start}" max="${plan.end}" value="${plan.start}" style="flex:1">
+        <span class="timepick"></span>
+      </div>
+      <input type="text" name="title" placeholder="공부 내용 (예: 롤플레이 질문 연습)" required style="margin-top:6px">
+      <input type="text" name="min" placeholder="최소 범위 (필수)" required style="margin-top:6px">
+      <input type="text" name="max" placeholder="가능하면 어디까지 (선택)" style="margin-top:6px">
+      <button style="width:100%; margin-top:8px">세부 할 일 추가</button>`;
+    fillTimePicker(form.querySelector('.timepick'));
     form.onsubmit = (e) => {
       e.preventDefault();
-      const [dateInput, textInput] = form.querySelectorAll('input');
-      const title = textInput.value.trim();
-      if (!title) return;
-      todos.push({ id: newId(), title, date: dateInput.value, done: false, planId: plan.id });
+      const f = new FormData(form);
+      todos.push({
+        id: newId(), planId: plan.id, study: true, done: false, comment: '',
+        date: f.get('date'), time: readTime(form.querySelector('.timepick')),
+        title: f.get('title').trim(), min: f.get('min').trim(), max: f.get('max').trim()
+      });
       save();
       render();
     };
+    card.append(form);
 
-    // 날짜순으로 정렬해서 보여주기
-    const ul = card.querySelector('ul');
-    items.sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
-      const li = todoItem(t, false);
-      const [, m, d] = t.date.split('-');
-      li.querySelector('.title').textContent = `${Number(m)}/${Number(d)}  ${t.title}`;
-      ul.append(li);
-    });
-
-    box.append(card);
+    const list = el('div');
+    list.style.marginTop = '8px';
+    items.forEach(t => list.append(todoItem(t, { showDate: true })));
+    card.append(list);
+    wrap.append(card);
   });
+}
 
-  if (plans.length === 0) box.innerHTML = '<div class="card sub">아직 계획이 없어요</div>';
+/* ================= 오픽 4일 벼락치기 플랜 (처음 한 번만 자동으로 추가) =================
+   형식: [날짜, 시간, 할 일, 최소 범위, 가능하면]
+   localStorage에 'seed-opic' 표시를 남겨서, 지워도 다시 생기지 않게 함 */
+const OPIC_PLAN = [
+  // 12/20 (일) 약 3시간: 시험 이해 + 토픽 정하기 + 자기소개
+  ['2026-12-20', '19:00', '오픽 시험 구조 알기 (유튜브 "오픽 시험 구성" 검색)', '약 40분·15문항, 흐름(서베이→난이도 선택→문제) 이해', '샘플 답변 영상 1개 보기'],
+  ['2026-12-20', '19:40', '문제 유형 정리: 자기소개, 묘사, 습관·루틴, 과거 경험, 롤플레이, 돌발', '유형별 질문 예시 1개씩 노트에 적기', '유형별 답변 순서(틀)까지 적기'],
+  ['2026-12-20', '20:20', 'Background Survey 토픽 정하기', '서베이 항목 12개 선택 확정 (예: 영화보기, 공원가기, 카페, 음악감상, 걷기, 국내여행, 집에서 휴가)', '서로 묶어서 답할 수 있게 비슷한 토픽끼리 고르기'],
+  ['2026-12-20', '20:50', '난이도·목표 등급 정하기', '목표 IM, 난이도 3-3 또는 3-4로 결정', '선택 이유 한 줄 메모'],
+  ['2026-12-20', '21:00', '자기소개 스크립트 쓰기', '영어 문장 6~8개 (1분 분량)', '소리 내어 3번 읽고 녹음 1회'],
+  ['2026-12-20', '21:40', '말 이어가는 표현(필러·연결어) 외우기', 'Well, Actually, I mean, To be honest 등 10개', '15개 + 예문 하나씩'],
+
+  // 12/21 (월) 5시간+: 묘사·습관 답변 틀 만들기
+  ['2026-12-21', '13:00', '만능 묘사 틀 만들기 (장소: 위치→분위기→좋은 점→느낌)', '템플릿 1개 + 예시 답변 1개', '사람·물건 묘사 틀도 하나씩'],
+  ['2026-12-21', '14:00', '집·내 방 묘사 + 집에서 하는 일(루틴)', '답변 2개 키워드 정리 + 녹음 1회', '녹음 듣고 막힌 부분 고쳐 다시 녹음'],
+  ['2026-12-21', '15:00', '토픽 1 (예: 영화보기): 묘사·습관·경험 3문항', '3문항 키워드 답변', '3문항 모두 녹음'],
+  ['2026-12-21', '16:00', '토픽 2 (예: 공원가기/카페): 묘사·습관·경험 3문항', '3문항 키워드 답변', '토픽 1과 겹치는 표현 재활용하기'],
+  ['2026-12-21', '19:00', '과거 경험 틀 (언제→어디→무슨 일→결과·느낌)', '여러 질문에 돌려 쓸 경험 이야기 2개', '3개'],
+  ['2026-12-21', '20:00', '토픽 3 (예: 음악감상/걷기) 3문항', '3문항 키워드 답변', '녹음까지'],
+  ['2026-12-21', '21:00', '오늘 만든 답변 소리 내 복습', '자기소개 + 답변 3개 녹음 후 듣기', '전부 녹음'],
+
+  // 12/22 (화) 5시간+: 여행·롤플레이·돌발
+  ['2026-12-22', '13:00', '여행 토픽 (국내여행/집에서 보내는 휴가) 3문항', '3문항 키워드 답변', '경험 이야기 재활용해서 녹음'],
+  ['2026-12-22', '14:00', '롤플레이 ① 시험관에게 질문하기 (11번 유형)', '질문 패턴 5개 + 상황 2개 연습', '상황 4개'],
+  ['2026-12-22', '15:00', '롤플레이 ② 상황 문제 해결 (전화로 상황 설명·대안 제시)', '틀 1개 + 상황 2개 연습', '상황 3개'],
+  ['2026-12-22', '16:00', '롤플레이 ③ 비슷한 문제를 겪은 경험', '경험 이야기 1개를 롤플레이용으로 다듬기', '2개'],
+  ['2026-12-22', '19:00', '돌발 주제 대비 (재활용, 날씨, 은행, 호텔 등)', '자주 나오는 돌발 3개 키워드 답변', '5개'],
+  ['2026-12-22', '20:00', '15문항 흐름대로 말하기 연습 (시간 안 재고)', '7문항 이상 끝까지 말하기', '15문항 전부'],
+  ['2026-12-22', '21:00', '약한 유형 정리', '막힌 질문 3개 골라 답변 다시 쓰기', '다시 녹음'],
+
+  // 12/23 (수) 5시간+: 실전 모의고사 2회
+  ['2026-12-23', '13:00', '실전 모의 1회 (타이머 40분, 휴대폰 녹음)', '15문항 끝까지 풀기', '문항마다 1분 30초 이상 말하기'],
+  ['2026-12-23', '14:00', '모의 1회 피드백', '녹음 듣고 고칠 점 5개 적기', '고친 답변 다시 녹음'],
+  ['2026-12-23', '15:00', '약한 유형 보충', '가장 약한 유형 2개 답변 다시 연습', '3개'],
+  ['2026-12-23', '19:00', '실전 모의 2회 (다른 질문으로)', '15문항 끝까지 풀기', '필러·연결어 의식해서 쓰기'],
+  ['2026-12-23', '20:00', '모의 2회 피드백 + 만능 답변 최종 정리', '자기소개·경험 2개·롤플레이 틀 한 장에 정리', '전부 소리 내 2번 읽기'],
+  ['2026-12-23', '21:30', '시험 당일 준비물·일정 확인', '신분증, 시험장 위치, 입실 시간 확인', '일찍 자기'],
+
+  // 12/24 (목) 시험날
+  ['2026-12-24', '09:00', '시험 전 워밍업', '자기소개 + 만능 답변 소리 내 1번 읽기', '필러 표현 한 번 더 보기']
+];
+
+function addOpicPlan() {
+  if (localStorage.getItem('seed-opic')) return;
+  const planId = 'opic-2026-12';
+  plans.push({ id: planId, name: '오픽 벼락치기', start: '2026-12-20', end: '2026-12-24' });
+  OPIC_PLAN.forEach(([date, time, title, min, max]) => {
+    todos.push({ id: newId(), planId, study: true, done: false, comment: '', date, time, title, min, max });
+  });
+  localStorage.setItem('seed-opic', '1');
+  save();
 }
 
 /* ================= 탭 전환과 전체 그리기 ================= */
@@ -303,6 +446,8 @@ function render() {
   renderPlans();
 }
 
+fillTimePicker(document.getElementById('todoTime'));
+addOpicPlan();
 render();
 </script>
 </body>
